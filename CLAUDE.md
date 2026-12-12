@@ -96,7 +96,8 @@ venvs: `uv venv --python 3.12 pipeline/.venv && uv pip install --python pipeline
 VM `ssh 135.235.195.168` (user `drunkencloud`, no passwordless sudo, repo at `~/trading`, Python 3.10:
 no 3.11+ syntax). Root-level changes live in `deploy/vm_root.sh`, which the user runs themselves:
 updates, fail2ban, sshd drop-in, ufw (22/80/443), Caddyfile with `basic_auth` on everything except
-`/api/cb/*`.
+`/api/cb/*`. `deploy/vm_trim.sh` (user runs, root, idempotent) slims the 1 GB VM: Postgres `max_connections = 30`,
+journal capped at 200 MB, snapd/lxd removed, multipathd and packagekit off, 2 GB swap.
 
 - `bash deploy/deploy.sh` (no sudo): builds the frontend, rsyncs the repo (keeps the VM's `.env`,
   venvs, logs) and `frontend/out/` → `~/trading/frontend/dist/`, runs migrations, links

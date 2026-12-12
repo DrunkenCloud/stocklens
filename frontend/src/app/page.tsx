@@ -77,7 +77,6 @@ export default function HoldingsPage() {
           Prices update on their own every trading day.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          {status?.breeze.state !== "valid" && <Button onClick={loginToIcici}>Log in to ICICI</Button>}
           {addMenu}
         </div>
       </div>
@@ -134,6 +133,15 @@ export default function HoldingsPage() {
         </div>
         <Segmented label="Show" options={SCOPES} value={scope} onChange={setScope} />
       </div>
+      {status && status.breeze.state !== "valid" && (
+        <div
+          role="status"
+          className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-broker-icici/40 bg-broker-icici/10 px-3 py-2 text-sm"
+        >
+          <span>Not logged in to ICICI today. Prices come from Yahoo (about 15 min behind in market hours).</span>
+          <Button size="sm" onClick={loginToIcici}>Log in to ICICI</Button>
+        </div>
+      )}
       {body}
       <StockEntryForm open={stockOpen} onOpenChange={setStockOpen} target={{}} />
       <MfForm open={mfOpen} onOpenChange={setMfOpen} target={{}} />
