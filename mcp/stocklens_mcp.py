@@ -2,6 +2,7 @@ import datetime as dt
 import json
 import logging
 import os
+from urllib.parse import quote
 
 import httpx
 from mcp.server.fastmcp import FastMCP
@@ -58,7 +59,7 @@ def portfolio_summary(scope: str = "all") -> str:
 
 @mcp.tool(annotations=READ, description="One stock or ETF by NSE symbol: price, fundamentals and the user's dated buys and sells.")
 def holding_detail(symbol: str) -> str:
-    symbol = symbol.upper()
+    symbol = quote(symbol.upper(), safe="&")
     return out({
         "stock": get(f"/stocks/{symbol}"),
         "fundamentals": get(f"/stocks/{symbol}/fundamentals"),
@@ -77,7 +78,7 @@ def fund_detail(code: int) -> str:
 @mcp.tool(annotations=READ, description='Daily closes for a stock, ETF or index symbol over the last `days` days, at most 60 points.')
 def price_history(symbol: str, days: int = 365) -> str:
     start = dt.date.today() - dt.timedelta(days=max(days, 1))
-    data = get(f"/prices/{symbol.upper()}", **{"from": start.isoformat()})
+    data = get(f"/prices/{quote(symbol.upper(), safe='&')}", **{"from": start.isoformat()})
     rows = data if isinstance(data, list) else data.get("prices", data)
     if isinstance(rows, list):
         rows = downsample(rows, 60)
