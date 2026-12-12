@@ -8,6 +8,7 @@ what those holdings really add up to. The tool describes your numbers; it never 
 ## What it does
 
 - **Holdings**: one view across brokers, built from your dated buys and sells. Shows average cost, gains and XIRR.
+- **SIPs**: add a monthly SIP once, and each instalment is entered for you at that day's NAV.
 - **Money over time**: what you put in compared with what it was worth, over any preset or custom date range.
 - **Index comparison**: what your money would have earned in Nifty 50, Sensex and other indexes if you had put the
   same amounts in on the same dates.

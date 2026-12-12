@@ -63,6 +63,31 @@ export interface MfTransaction {
   amount: number;
   date: string | null;
   note: string | null;
+  sip?: boolean;
+}
+
+export interface Sip {
+  id: string;
+  code: number;
+  label: string;
+  broker: string;
+  amount: number;
+  day: number;
+  start_date: string;
+  end_date: string | null;
+  instalments: number;
+  invested: number;
+  last_date: string | null;
+  next_due: string | null;
+}
+
+export interface SipInput {
+  code: number;
+  broker: string;
+  amount: number;
+  day: number;
+  start_date: string;
+  end_date: string | null;
 }
 
 export interface MfTransactionInput {
@@ -130,6 +155,7 @@ export interface Fund extends Omit<MfScheme, "held"> {
   sectors: { sector: string; pct: number }[];
   navs: { date: string; nav: number }[];
   transactions: MfTransaction[];
+  sips: Sip[];
 }
 
 export interface Growth {

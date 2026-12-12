@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { api } from "@/lib/api";
 import type {
-  Benchmarks, Insights, Tax, Company, Exposure, ExposureBreakdown, Fund, Growth, JobRun, MfScheme, MfTransactionInput, Portfolio, Scope, StockTransaction, StockTransactionInput, PricePoint, Returns, ScreenRow, Security, Status, Stock,
+  Benchmarks, Insights, Tax, Company, Exposure, ExposureBreakdown, Fund, Growth, JobRun, MfScheme, MfTransactionInput, Portfolio, Sip, SipInput, Scope, StockTransaction, StockTransactionInput, PricePoint, Returns, ScreenRow, Security, Status, Stock,
 } from "@/lib/types";
 
 export const keys = {
@@ -96,6 +96,22 @@ export function useSaveMfTx() {
       id ? api(`/mf/transactions/${id}`, { method: "PUT", json: input }) : api("/mf/transactions", { method: "POST", json: input }),
     onSuccess: done,
   });
+}
+
+export const useSips = () => useQuery({ queryKey: ["sips"], queryFn: () => api<Sip[]>("/sips") });
+
+export function useSaveSip() {
+  const done = useInvalidateAll();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: SipInput }) =>
+      id ? api(`/sips/${id}`, { method: "PUT", json: input }) : api("/sips", { method: "POST", json: input }),
+    onSuccess: done,
+  });
+}
+
+export function useDeleteSip() {
+  const done = useInvalidateAll();
+  return useMutation({ mutationFn: (id: string) => api(`/sips/${id}`, { method: "DELETE" }), onSuccess: done });
 }
 
 export function useDeleteMfTx() {

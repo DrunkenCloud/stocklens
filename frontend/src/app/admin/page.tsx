@@ -23,7 +23,7 @@ const JOBS: Record<string, { label: string; detail: string }> = {
   onboard: { label: "Load new stock", detail: "" },
   refresh_fund_portfolios: { label: "Update fund portfolios", detail: "Fetch the latest published holdings of every fund and ETF you own, and AMFI's large/mid/small cap list (for Exposure)." },
   daily_report: { label: "Send daily email", detail: "Email today's report to you now. It also goes out Mon–Fri at 19:45 when there are new prices." },
-  refresh_mf: { label: "Update fund NAVs", detail: "Load every mutual fund's latest NAV from AMFI and fill in history for your funds." },
+  refresh_mf: { label: "Update fund NAVs", detail: "Load every mutual fund's latest NAV from AMFI, fill in history for your funds, and add due SIP instalments." },
 };
 
 const STATUS_STYLE: Record<JobStatus, string> = {

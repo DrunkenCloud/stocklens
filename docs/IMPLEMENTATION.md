@@ -18,6 +18,10 @@ backend numbers (the daily email) call its HTTP API.
 - Holdings are ledgers: `stock_transactions` and `mf_transactions` hold dated buys and sells for each broker.
 - `backend/services/ledger.py` derives positions (average cost), realised gains, XIRR, and the invested-vs-value series
   behind "Your money over time".
+- **SIPs** (`mf_sips`) add their monthly buys automatically. After each NAV load, `apply_sips` adds one entry per due
+  date at the first NAV on or after it (the next business day's on holidays). Units are amount less 0.005% stamp duty,
+  divided by NAV. `mf_sip_instalments` remembers which months were handled, so deleted entries stay deleted and
+  instalments you entered by hand are matched instead of repeated.
 - Entries without a date stay in holdings but are left out of XIRR and the growth chart; the UI says how much is left out.
 - `/portfolio/growth?start=&end=` returns that series for any date range (`days=` still works).
 - **Index comparison** (`services/benchmark.py`) replays every dated buy and sell into each index, giving a
@@ -53,7 +57,7 @@ backend numbers (the daily email) call its HTTP API.
 | `fetch_live` | Mon–Fri every 5 min, 09:20–15:40 |
 | `fetch_prices` | Mon–Fri 19:00 |
 | `daily_report` | Mon–Fri 19:45 (skips holidays) |
-| `refresh_mf` (AMFI NAVs) | daily 23:30 |
+| `refresh_mf` (AMFI NAVs, then SIP instalments) | daily 23:30 |
 | `refresh_fund_portfolios` (+ market cap list) | Wed, Sun 04:00 |
 | `refresh_securities` | Sun 02:00 |
 | `fetch_fundamentals` | Sun 03:00 |

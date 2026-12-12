@@ -4,6 +4,7 @@ import json
 import urllib.request
 
 from pipeline.db import connect
+from pipeline.jobs import apply_sips
 from pipeline.mf import parse_navall
 
 NAVALL_URL = "https://portal.amfiindia.com/spages/NAVAll.txt"
@@ -48,7 +49,7 @@ def run(codes: list[int] | None = None) -> list[int]:
     failures = []
     with connect() as conn:
         print(f"schemes: {update_schemes(conn)} with today's NAV")
-        held = [r[0] for r in conn.execute("SELECT DISTINCT code FROM mf_transactions ORDER BY 1")]
+        held = [r[0] for r in conn.execute("SELECT code FROM mf_transactions UNION SELECT code FROM mf_sips ORDER BY 1")]
         targets = codes or held
         conn.execute(
             "INSERT INTO mf_nav (code, date, nav) SELECT code, nav_date, nav FROM mf_schemes "
@@ -74,6 +75,7 @@ def main() -> None:
     parser.add_argument("--codes", help="comma-separated scheme codes to backfill; default every held fund missing history")
     args = parser.parse_args()
     failures = run([int(c) for c in args.codes.split(",")] if args.codes else None)
+    apply_sips.main()
     if failures:
         raise SystemExit(1)
     print("mutual fund NAVs up to date")

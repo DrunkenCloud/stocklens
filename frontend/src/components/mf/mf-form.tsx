@@ -15,7 +15,7 @@ import { useDeleteMfTx, useMfSearch, useSaveMfTx } from "@/lib/queries";
 import type { MfScheme, MfTransaction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const BROKERS = ["Groww", "ICICI", "Zerodha"];
+export const BROKERS = ["Groww", "ICICI", "Zerodha"];
 
 type PickedFund = { code: number; label: string; nav: number | null };
 
@@ -34,7 +34,7 @@ export function MfForm({ open, onOpenChange, target }: { open: boolean; onOpenCh
   );
 }
 
-function FundPicker({ onPick }: { onPick: (s: MfScheme) => void }) {
+export function FundPicker({ onPick }: { onPick: (s: MfScheme) => void }) {
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query);
   const { data, isFetching } = useMfSearch(debounced);

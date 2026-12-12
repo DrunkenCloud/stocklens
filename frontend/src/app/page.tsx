@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { MfForm } from "@/components/mf/mf-form";
+import { SipForm } from "@/components/mf/sip-form";
+import { SipsPanel } from "@/components/mf/sips-panel";
 import { Segmented } from "@/components/panel";
 import { Allocation } from "@/components/portfolio/allocation";
 import { Benchmarks } from "@/components/portfolio/benchmarks";
@@ -20,7 +22,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Skeleton } from "@/components/ui/skeleton";
 import { ago, date } from "@/lib/format";
 import { holdingHref } from "@/lib/holding";
-import { usePortfolio, useStatus } from "@/lib/queries";
+import { usePortfolio, useSips, useStatus } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { SCOPES, useScope } from "@/hooks/use-scope";
 
@@ -31,6 +33,8 @@ export default function HoldingsPage() {
   const { data: status } = useStatus();
   const [stockOpen, setStockOpen] = useState(false);
   const [mfOpen, setMfOpen] = useState(false);
+  const [sipOpen, setSipOpen] = useState(false);
+  const { data: sips } = useSips();
 
   const addMenu = (
     <DropdownMenu>
@@ -40,6 +44,7 @@ export default function HoldingsPage() {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setStockOpen(true)}>Stock or ETF</DropdownMenuItem>
         <DropdownMenuItem onClick={() => setMfOpen(true)}>Mutual fund</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setSipOpen(true)}>Monthly SIP</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -98,6 +103,7 @@ export default function HoldingsPage() {
           addAction={addMenu}
           onEdit={(h) => router.push(holdingHref(h))}
         />
+        {scope !== "stocks" && sips && sips.length > 0 && <SipsPanel sips={sips} />}
         {unpriced > 0 && <p className="text-xs text-muted-foreground">{unpriced} holding{unpriced > 1 ? "s" : ""} awaiting a first price, left out of value and returns.</p>}
       </div>
     );
@@ -131,6 +137,7 @@ export default function HoldingsPage() {
       {body}
       <StockEntryForm open={stockOpen} onOpenChange={setStockOpen} target={{}} />
       <MfForm open={mfOpen} onOpenChange={setMfOpen} target={{}} />
+      <SipForm open={sipOpen} onOpenChange={setSipOpen} target={{}} />
     </>
   );
 }

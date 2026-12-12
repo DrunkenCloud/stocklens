@@ -5,7 +5,7 @@ Standalone jobs, run from the repo root via `pipeline/run_job.sh jobs.<name> [ar
 `pipeline/__init__.py` loads the repo-root `.env`.
 
 Jobs: `sync_icici`, `fetch_prices [--backfill] [--symbols A,B]`, `fetch_live [YYYY-MM-DD]`, `fetch_fundamentals
-[--symbols A,B | --missing]`, `refresh_securities`, `refresh_mf`, `refresh_fund_portfolios`, `onboard --symbols A`,
+[--symbols A,B | --missing]`, `refresh_securities`, `refresh_mf` (ends with `apply_sips`), `apply_sips`, `refresh_fund_portfolios`, `onboard --symbols A`,
 `daily_report [--force]`.
 
 - Exit 75 (`run.SKIPPED_EXIT`) = skipped (no valid Breeze session for `sync_icici`, market closed for `fetch_live`,

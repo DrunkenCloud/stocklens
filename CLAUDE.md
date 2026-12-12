@@ -47,6 +47,11 @@ Area conventions: `backend/CLAUDE.md`, `pipeline/CLAUDE.md`, `frontend/CLAUDE.md
 - Daily email: `daily_report` (Mon–Fri 19:45) reads the backend's own HTTP API on 127.0.0.1:8000 and mails
   `GMAIL` from `GMAIL` via Gmail SMTP. Skips holidays (no prices for today) and days a scheduled one already went out;
   the Data page button sends one now (`--force`). Funds show at last NAV (AMFI NAVs load at 23:30).
+- SIPs (`mf_sips`): fund, broker, amount, day of month, start/end. `apply_sips` (run at the end of every `refresh_mf`,
+  so nightly and right after a SIP is saved) adds a buy for each due instalment at the first NAV on or after the due
+  date, units = amount × (1 − 0.005% stamp duty) ÷ NAV (matches ICICI's allotments). Each handled month is a row in
+  `mf_sip_instalments`, so deleting a SIP-made entry doesn't bring it back; a manual entry within −3/+7 days and ±1%
+  of the amount is matched instead of duplicated. Removing a SIP keeps its purchases.
 - Tracking a stock (search → Track, or a manual holding for an untracked stock) inserts into
   `companies` and spawns `onboard` (fundamentals and price history now, from Breeze or Yahoo).
 - Mutual funds: buy/sell entries in `mf_transactions` (per fund per broker, average cost); positions,

@@ -11,6 +11,7 @@ from holdings import DEFAULT_USER_ID, load_ledger, scheme_label
 from services.exposure import ASSET_SECTOR, holding_asset
 from services.sectors import clean
 from services.ledger import positions
+from routers.sips import list_sips
 
 router = APIRouter()
 
@@ -49,10 +50,15 @@ def get_fund(code: int):
             raise HTTPException(status_code=404, detail="Unknown fund")
         navs = conn.execute("SELECT date, nav::float AS nav FROM mf_nav WHERE code = %s ORDER BY date", (code,)).fetchall()
         transactions = conn.execute(
-            "SELECT id, broker, kind, units, amount, date, note FROM mf_transactions WHERE user_id = %s AND code = %s "
-            "ORDER BY date NULLS FIRST, created_at",
+            """
+            SELECT t.id, t.broker, t.kind, t.units, t.amount, t.date, t.note,
+                   EXISTS (SELECT 1 FROM mf_sip_instalments i WHERE i.transaction_id = t.id) AS sip
+            FROM mf_transactions t WHERE t.user_id = %s AND t.code = %s
+            ORDER BY t.date NULLS FIRST, t.created_at
+            """,
             (DEFAULT_USER_ID, code),
         ).fetchall()
+        sips = list_sips(conn, code)
         holdings = conn.execute(
             """
             SELECT name, isin, holding_type, industry, pct_nav::float AS pct_nav FROM fund_portfolio_holdings
@@ -66,7 +72,7 @@ def get_fund(code: int):
         key = (clean(h["industry"]) or "Other") if asset == "equity" else ASSET_SECTOR.get(asset, "Other")
         sectors[key] = sectors.get(key, 0.0) + h["pct_nav"]
     return {
-        **scheme, "label": scheme_label(scheme), "navs": navs, "transactions": transactions,
+        **scheme, "label": scheme_label(scheme), "navs": navs, "transactions": transactions, "sips": sips,
         "top_holdings": holdings[:15], "holdings_count": len(holdings),
         "sectors": [{"sector": k, "pct": v} for k, v in sorted(sectors.items(), key=lambda kv: -kv[1])],
     }

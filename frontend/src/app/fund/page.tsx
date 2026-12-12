@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 
 import { MfForm, type MfFormTarget } from "@/components/mf/mf-form";
+import { SipsPanel } from "@/components/mf/sips-panel";
 import { Panel } from "@/components/panel";
 import { PricePanel } from "@/components/stock/price-panel";
 import { Button } from "@/components/ui/button";
@@ -188,6 +189,8 @@ function FundView() {
         )}
       </Panel>
 
+      <SipsPanel sips={fund.sips} fund={{ code, label: fund.label }} />
+
       <Panel
         title="Your entries"
         actions={<Button size="sm" variant="outline" onClick={() => setForm({ open: true, target: { fund: picked } })}><PlusIcon /> Add entry</Button>}
@@ -213,7 +216,7 @@ function FundView() {
                 <tr key={t.id} className="border-b border-border/70 last:border-0">
                   <td className="py-2 pl-4">{t.date ? date(t.date) : <span className="text-muted-foreground">Not set</span>}</td>
                   <td className="px-3 py-2">{t.broker}</td>
-                  <td className={cn("px-3 py-2", t.kind === "sell" && "text-loss")}>{t.kind === "buy" ? "Bought" : "Sold"}</td>
+                  <td className={cn("px-3 py-2", t.kind === "sell" && "text-loss")}>{t.kind === "buy" ? (t.sip ? "SIP" : "Bought") : "Sold"}</td>
                   <td className="px-3 py-2 text-right">{num(t.units, 3)}</td>
                   <td className="px-3 py-2 text-right">{inr(t.amount, { precise: true })}</td>
                   <td className="hidden px-3 py-2 text-right sm:table-cell">{inr(t.amount / t.units, { precise: true })}</td>
