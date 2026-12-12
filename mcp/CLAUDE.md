@@ -1,0 +1,39 @@
+# mcp/: StockLens tools for the Hermes agent
+
+Stdio MCP server (`stocklens_mcp.py`, official `mcp` SDK `FastMCP` + `httpx`) that Hermes starts as a subprocess.
+Plan: `docs/plans/03-hermes-agent.md` (phase 1a, read-only).
+
+## Rules
+
+- HTTP only: every tool is a GET on the backend at `STOCKLENS_API` (default `http://127.0.0.1:8000/api`). Never import
+  backend or pipeline code, never read `.env`, never touch Postgres.
+- Read-only: tools carry `readOnlyHint`. A write tool (order proposals, phase 3) must send `X-StockLens: 1` (CSRF guard,
+  `backend/CLAUDE.md`) and never place or approve an order.
+- Compact output: the model pays for every token. `compact()` rounds floats to 2 places, drops nulls/empties and caps
+  lists (`MAX_LIST`, extra items become "... N more"). `portfolio_summary` keeps only `HOLDING_FIELDS` per holding
+  (~22k chars for 71 holdings instead of ~53k). `price_history` downsamples to 60 points; `fund_detail` keeps 30 NAVs.
+- Tool descriptions go in `@mcp.tool(description=...)`, not docstrings (root rule 7). The model picks tools by them.
+- Python 3.10 on the VM: no 3.11+ syntax.
+
+## Setup
+
+```
+uv venv --python 3.12 mcp/.venv && uv pip install --python mcp/.venv/bin/python -r mcp/requirements.txt
+mcp/.venv/bin/python mcp/test_stocklens_mcp.py
+hermes mcp add stocklens --command "$PWD/mcp/.venv/bin/python" --args "$PWD/mcp/stocklens_mcp.py" --env STOCKLENS_API=http://127.0.0.1:8000/api
+hermes mcp test stocklens
+```
+
+The test runs every tool against a stub HTTP server (plain asserts, prints `ok`).
+
+## Hermes gotchas (seen 12 Dec 2026, Hermes v1.0.2)
+
+- `hermes chat` goes through the long-running gateway, which reads keys from `~/.hermes/.env`, not the shell. A key
+  exported only in `.zshrc` passes `hermes doctor` but chat fails with "No LLM provider configured".
+- `model.provider` must be set (`hermes config set model.provider openrouter`); a bare `model.default` is not enough.
+- `auxiliary.free_only: true` keeps Hermes' side tasks on free models; otherwise they fall back to a paid OpenRouter model.
+- Messaging platforms default to a "full access" toolset that includes the terminal. Restrict them in `config.yaml`
+  `platform_toolsets`, e.g. `discord: [stocklens, web, memory, clarify, todo, session_search]`.
+- `hermes chat -t stocklens` limits a CLI session to these tools.
+- Discord: Message Content and Server Members intents on; a private bot (Public Bot off) needs the install link set to
+  None and a manual invite URL (`scope=bot+applications.commands&permissions=309237763136`). DMs need one shared server.

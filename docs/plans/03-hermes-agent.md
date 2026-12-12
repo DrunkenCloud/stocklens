@@ -1,6 +1,11 @@
 # Plan 3: Hermes agent for StockLens
 
-**On hold** (12 Dec 2026): build only when the user says go. Decisions D3, D4, D6 in `README.md` are final: approval on
+**Status (12 Dec 2026):** phase 1a is built (`mcp/`, see `mcp/CLAUDE.md`). The user is practising with Hermes on the
+laptop: local backend on a restored backup, OpenRouter free model, Discord DMs instead of Telegram (bot private,
+owner-only allowlist, Discord tools limited to `stocklens, web, memory, clarify, todo, session_search`). The rest is on
+hold until the user says go; the VM move waits for the Oracle server (plan 2).
+
+Originally **on hold**: build only when the user says go. Decisions D3, D4, D6 in `README.md` are final: approval on
 Telegram *and* on the website, ₹20,000/day cap, and Hermes never trades on its own.
 
 Do plan 2 (VM resize) first. Read [hermes-knowledge.md](hermes-knowledge.md) before starting.

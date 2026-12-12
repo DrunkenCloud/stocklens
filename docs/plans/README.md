@@ -7,7 +7,7 @@ the next starts. Facts, config snippets and sources are in [hermes-knowledge.md]
 |---|---|---|---|
 | 1 | [ICICI login on the Holdings page](01-icici-login-on-holdings.md) | small, frontend only | **done** 12 Dec 2026 (Screener and Data also moved into a "More" menu) |
 | 2 | [Server capacity](02-server-capacity.md) | resize + trims | trims via `deploy/vm_root.sh` (user runs, root); VM resize only when Hermes starts |
-| 3 | [Hermes agent](03-hermes-agent.md) | large, 4 phases | **on hold** until the user says go |
+| 3 | [Hermes agent](03-hermes-agent.md) | large, 4 phases | phase 1a **done** 12 Dec 2026 (`mcp/`); practising on the laptop over Discord DMs; rest on hold |
 | 4 | [Daily email: transactions and tax](04-daily-report.md) | medium | agent; do this next |
 
 ## Ground rules for the implementer
@@ -29,7 +29,7 @@ the next starts. Facts, config snippets and sources are in [hermes-knowledge.md]
 
 | # | Question | Decision |
 |---|---|---|
-| D1 | LLM provider and monthly budget | Not decided yet; ask when plan 3 starts |
+| D1 | LLM provider and monthly budget | Practice: OpenRouter free `nvidia/nemotron-3-ultra-550b-a55b:free` (key limit $10). Final choice still open |
 | D2 | Facts only, or opinions too? | Not decided; keep rule 1 (facts only) unless the user says otherwise |
 | D3 | Where orders are approved | **Twice: first on Telegram, then on the website.** An order runs only after both |
 | D4 | Order limits | **₹20,000 per day** total across approved orders. Limit orders only (SEBI 2026 rules) |

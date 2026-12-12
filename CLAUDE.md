@@ -10,7 +10,8 @@ Breeze (Yahoo Finance when nobody logged in today), fundamentals and index level
 SecurityMaster file. Hosted on an Azure VM at https://investlens.duckdns.org behind a
 site-wide Caddy password. It has to run there: ICICI's API only accepts calls from the VM's IP.
 
-Area conventions: `backend/CLAUDE.md`, `pipeline/CLAUDE.md`, `frontend/CLAUDE.md`.
+Area conventions: `backend/CLAUDE.md`, `pipeline/CLAUDE.md`, `frontend/CLAUDE.md`, `mcp/CLAUDE.md` (read-only tools
+for the Hermes agent, over the backend's HTTP API).
 
 ## Hard rules
 
