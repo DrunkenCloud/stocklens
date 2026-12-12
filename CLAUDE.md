@@ -60,6 +60,10 @@ Area conventions: `backend/CLAUDE.md`, `pipeline/CLAUDE.md`, `frontend/CLAUDE.md
   Sector charts cover only the equity part and group AMFI industries (plus Yahoo sector names for stocks no fund
   holds) into ~12 macro sectors via the table in `backend/services/sectors.py`; a label missing from it shows as
   "Unclassified" with its own name, so new labels are visible and go into that table.
+- Market cap split (Exposure page, equity part): AMFI's half-yearly list (`stock_caps`, by ISIN; top 100 large, next 150
+  mid, rest small, as SEBI defines for funds). `refresh_fund_portfolios` loads a newer list when one is out
+  (`pipeline/stock_caps.py`). Equity not in the list is "unranked" (new listings, unlisted shares), foreign is "overseas",
+  funds without a portfolio "unpublished".
 - Live prices: `fetch_live` runs every 5 min Mon–Fri 09:20–15:40 for held stocks/ETFs only, merging today's Breeze (or Yahoo)
   1-minute bars into today's `daily_prices` row (so holdings, day change and charts move with no extra code); the
   19:00 `fetch_prices` re-fetches each symbol's latest stored day, replacing it with the official daily bar. `/status`
@@ -119,6 +123,9 @@ updates, fail2ban, sshd drop-in, ufw (22/80/443), Caddyfile with `basic_auth` on
   Some schemes (Motilal Oswal Multi Cap) have blank Plan/Option; refresh keeps a previously set value.
 - Opening MF positions were entered from app screenshots: units = current value ÷ NAV on 13 Nov 2026,
   purchase dates unknown (so no XIRR until dated entries exist).
+- AMFI market cap file: `AverageMarketCapitalization{30Jun|31Dec}{YYYY}.xlsx`, published early Jan/Jul, on either
+  `portal.amfiindia.com/spages/` or `www.amfiindia.com/Themes/Theme1/downloads/` (varies per file). Read the category
+  column by header ("Categorization…"); rank and average columns can be unevaluated formulas.
 - Yahoo prices: use `history(auto_adjust=False)` `Close`, which is split-adjusted but not dividend-adjusted, matching
   Breeze. Index tickers: `^NSEI`, `^BSESN`, `^NSMIDCP` (Next 50), `NIFTYMIDCAP150.NS`, `NIFTYSMLCAP250.NS`, `^CRSLDX` (500).
 - Yahoo (`{SYMBOL}.NS`, BSE-only `{SYMBOL}.BO`): roe/op_margin/revenueGrowth are fractions (×100), debtToEquity is ×100

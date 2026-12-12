@@ -36,6 +36,12 @@ def _equity_sector(row: dict) -> tuple[str, str]:
     return classify(row["industry"])
 
 
+def _cap(isin: str | None, macro: str, cap_by_isin: dict[str, str]) -> str:
+    if macro == OVERSEAS:
+        return "overseas"
+    return cap_by_isin.get(isin or "", "unranked")
+
+
 def _pct(part: float, whole: float) -> float | None:
     return part / whole * 100 if whole else None
 
@@ -62,11 +68,14 @@ def _group_sectors(industries: dict[tuple[str, str], float]) -> list[dict]:
     return sorted(out, key=lambda x: -x["value"])
 
 
-def look_through(items: list[dict], portfolios: dict[str, list[dict]], industry_by_isin: dict[str, str]) -> dict:
+def look_through(items: list[dict], portfolios: dict[str, list[dict]], industry_by_isin: dict[str, str],
+                 cap_by_isin: dict[str, str] | None = None) -> dict:
+    cap_by_isin = cap_by_isin or {}
     total = sum(i["value"] for i in items)
     companies: dict[str, dict] = {}
     sectors: dict[tuple[str, str], float] = {}
     assets: dict[str, float] = {}
+    caps: dict[str, float] = {}
     fund_value = covered_value = 0.0
     fund_weights: dict[str, dict] = {}
     detail: dict[str, dict] = {}
@@ -98,9 +107,11 @@ def look_through(items: list[dict], portfolios: dict[str, list[dict]], industry_
             c["direct"] += value
             c["total"] += value
             macro, industry = classify(industry_by_isin.get(item["isin"]) or item.get("sector"))
+            cap = _cap(item["isin"], macro, cap_by_isin)
             add(sectors, (macro, industry), value)
+            add(caps, cap, value)
             add(assets, "equity", value)
-            contribute(["asset:equity", f"sector:{macro}", "kind:stock"], item["label"], "stock", value,
+            contribute(["asset:equity", f"sector:{macro}", f"cap:{cap}", "kind:stock"], item["label"], "stock", value,
                        {"name": item["label"], "isin": item["isin"], "tag": industry})
             continue
 
@@ -113,7 +124,8 @@ def look_through(items: list[dict], portfolios: dict[str, list[dict]], industry_
             groups = [f"asset:{asset}"]
             if asset == "equity":
                 add(sectors, (UNCLASSIFIED, "Funds without a published portfolio"), value)
-                groups.append(f"sector:{UNCLASSIFIED}")
+                add(caps, "unpublished", value)
+                groups += [f"sector:{UNCLASSIFIED}", "cap:unpublished"]
             contribute(groups, item["label"], item["kind"], value,
                        {"name": item["label"], "isin": None, "tag": "Holdings not published"})
             continue
@@ -130,8 +142,10 @@ def look_through(items: list[dict], portfolios: dict[str, list[dict]], industry_
             groups = [f"asset:{asset}"]
             if asset == "equity":
                 macro, industry = _equity_sector(row)
+                cap = _cap(row["isin"], macro, cap_by_isin)
                 add(sectors, (macro, industry), share)
-                groups.append(f"sector:{macro}")
+                add(caps, cap, share)
+                groups += [f"sector:{macro}", f"cap:{cap}"]
                 tag = industry
             else:
                 tag = (row["holding_type"] or asset).replace("_", " ").capitalize()
@@ -165,6 +179,8 @@ def look_through(items: list[dict], portfolios: dict[str, list[dict]], industry_
         ],
         "sectors": _group_sectors(sectors),
         "equity_total": sum(sectors.values()),
+        "caps": [{"cap": k, "value": v, "weight_pct": _pct(v, sum(caps.values()))}
+                 for k, v in sorted(caps.items(), key=lambda kv: -kv[1]) if v > 0],
         "assets": [{"asset": a, "value": v, "weight_pct": _pct(v, total)} for a, v in sorted(assets.items(), key=lambda kv: -kv[1])],
         "overlap": overlap,
         "coverage_pct": _pct(covered_value, fund_value),

@@ -80,6 +80,15 @@ export const ASSET_CLASS: Record<string, { label: string; color: string }> = {
   other: { label: "Other", color: "#a0a0a0" },
 };
 
+export const MARKET_CAP: Record<string, { label: string; color: string }> = {
+  large: { label: "Large cap", color: "#387ed1" },
+  mid: { label: "Mid cap", color: "#e8a33d" },
+  small: { label: "Small cap", color: "#c2549d" },
+  overseas: { label: "Overseas", color: "#2aa3b5" },
+  unranked: { label: "Not ranked", color: "#7a8b99" },
+  unpublished: { label: "Holdings not published", color: "#c8c8c8" },
+};
+
 export function brokerColor(broker: string): string {
   return BROKER_COLORS[broker] ?? "var(--broker-other)";
 }

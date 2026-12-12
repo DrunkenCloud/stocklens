@@ -57,7 +57,7 @@ def test_breakdown_lists_contributing_holdings_and_underlying_items():
 
     mf = r["breakdown"]["kind:mf"]
     assert [h["label"] for h in mf["holdings"]] == ["Fund One", "Fund Two", "Mystery Fund"] and mf["items"] == []
-    assert "breakdown" in r and all(k.split(":")[0] in ("asset", "sector", "kind") for k in r["breakdown"])
+    assert "breakdown" in r and all(k.split(":")[0] in ("asset", "sector", "cap", "kind") for k in r["breakdown"])
 
 
 def test_assets_split_by_holding_type():
@@ -100,6 +100,23 @@ def test_overseas_fund_units_are_equity_in_an_overseas_sector():
     r = look_through(items, portfolios, {})
     assert {a["asset"]: a["value"] for a in r["assets"]} == {"equity": 500.0}
     assert {s["sector"]: s["value"] for s in r["sectors"]} == {"Overseas": 500.0}
+
+
+def test_caps_split_equity_by_amfi_category():
+    caps = {"INE040A01034": "large", "INE154A01025": "large"}
+    portfolios = {**PORTFOLIOS, "U": [fund_row("LU0159052710", "JPMorgan US Technology Fund", "fund_unit", None, 100.0)]}
+    items = ITEMS + [
+        {"label": "US Tech FoF", "kind": "mf", "isin": None, "value": 400.0, "portfolio": "U", "sector": None, "asset_class": "equity"},
+        {"label": "Secret Fund", "kind": "mf", "isin": None, "value": 300.0, "portfolio": None, "sector": None, "asset_class": "equity"},
+    ]
+    r = look_through(items, portfolios, {}, caps)
+    assert [(c["cap"], c["value"]) for c in r["caps"]] == [
+        ("large", 3300.0), ("unranked", 500.0), ("overseas", 400.0), ("unpublished", 300.0)], r["caps"]
+    assert close(sum(c["value"] for c in r["caps"]), r["equity_total"])
+    assert close(sum(c["weight_pct"] for c in r["caps"]), 100.0)
+    large = r["breakdown"]["cap:large"]
+    assert [(h["label"], h["value"]) for h in large["holdings"]] == [("Fund One", 1800.0), ("HDFC Bank", 1000.0), ("Fund Two", 500.0)], large
+    assert [i["name"] for i in r["breakdown"]["cap:unranked"]["items"]] == ["Reliance"]
 
 
 if __name__ == "__main__":

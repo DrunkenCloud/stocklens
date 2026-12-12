@@ -11,7 +11,7 @@ import type {
 export const keys = {
   status: ["status"] as const,
   portfolio: (scope: Scope) => ["portfolio", scope] as const,
-  growth: (days: number, scope: Scope) => ["growth", days, scope] as const,
+  growth: (start: string, end: string, scope: Scope) => ["growth", start, end, scope] as const,
   entries: (symbol: string) => ["entries", symbol] as const,
   exposure: (scope: Scope) => ["exposure", scope] as const,
   breakdown: (scope: Scope, key: string) => ["exposure", scope, key] as const,
@@ -57,10 +57,10 @@ export function useStatus() {
 export const usePortfolio = (scope: Scope = "all") =>
   useQuery({ queryKey: keys.portfolio(scope), queryFn: () => api<Portfolio>(`/portfolio?scope=${scope}`), placeholderData: keepPreviousData });
 
-export const usePortfolioGrowth = (days: number, scope: Scope = "all") =>
+export const usePortfolioGrowth = (start: string, end: string, scope: Scope = "all") =>
   useQuery({
-    queryKey: keys.growth(days, scope),
-    queryFn: () => api<Growth>(`/portfolio/growth?days=${days}&scope=${scope}`),
+    queryKey: keys.growth(start, end, scope),
+    queryFn: () => api<Growth>(`/portfolio/growth?start=${start}${end ? `&end=${end}` : ""}&scope=${scope}`),
     placeholderData: keepPreviousData,
   });
 

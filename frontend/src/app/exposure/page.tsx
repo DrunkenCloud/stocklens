@@ -10,7 +10,7 @@ import { Panel, Segmented } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SCOPES, useScope } from "@/hooks/use-scope";
-import { ASSET_CLASS, CHART_COLORS, date, inr, pct } from "@/lib/format";
+import { ASSET_CLASS, CHART_COLORS, MARKET_CAP, date, inr, pct } from "@/lib/format";
 import { shortFundName } from "@/lib/holding";
 import { useExposure } from "@/lib/queries";
 import type { Exposure } from "@/lib/types";
@@ -114,10 +114,11 @@ export default function ExposurePage() {
     const overlap = data.overlap[0];
     const sectorSlices = data.sectors.map((x, i) => ({ key: x.sector, label: x.sector, value: x.value, color: CHART_COLORS[i % CHART_COLORS.length] }));
     const assetSlices = topSlices(data.assets.map((a) => ({ key: a.asset, label: ASSET_CLASS[a.asset]?.label ?? a.asset, value: a.value, color: ASSET_CLASS[a.asset]?.color })), 8);
+    const capSlices = data.caps.map((c) => ({ key: c.cap, label: MARKET_CAP[c.cap]?.label ?? c.cap, value: c.value, color: MARKET_CAP[c.cap]?.color ?? "#a0a0a0" }));
     const open = (slices: { key: string; label: string; color: string }[], key: string, group: string, baseLabel: string, sector?: Exposure["sectors"][number]) => {
       const slice = slices.find((x) => x.key === key);
       if (!slice || key === "__rest") return;
-      setSel({ key: `${group}:${key}`, tag: key, label: slice.label, color: slice.color, base: group === "sector" ? data.equity_total : data.total, baseLabel, sector });
+      setSel({ key: `${group}:${key}`, tag: key, label: slice.label, color: slice.color, base: group === "sector" || group === "cap" ? data.equity_total : data.total, baseLabel, sector });
     };
     const KIND_LABEL: Record<string, string> = { stock: "Stocks held directly", etf: "ETFs", mf: "Mutual funds" };
     const kindSlices = topSlices(Object.entries(data.by_kind).map(([k, v], i) => ({ key: k, label: KIND_LABEL[k] ?? k, value: v, color: ["#222222", "#e8a33d", "#387ed1"][i % 3] })), 5);
@@ -135,11 +136,13 @@ export default function ExposurePage() {
           </div>
         </section>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
           <DonutPanel title="Asset mix" slices={assetSlices}
             onSelect={(k) => open(assetSlices, k, "asset", "everything you hold")} />
           <DonutPanel title={<>Sectors <span className="font-normal text-muted-foreground">(equity part)</span></>} slices={sectorSlices}
             onSelect={(k) => open(sectorSlices, k, "sector", "your equity", data.sectors.find((x) => x.sector === k))} />
+          <DonutPanel title={<>Market cap <span className="font-normal text-muted-foreground">(equity part)</span></>} slices={capSlices}
+            onSelect={(k) => open(capSlices, k, "cap", "your equity")} />
           <DonutPanel title="How you hold it" slices={kindSlices}
             onSelect={(k) => open(kindSlices, k, "kind", "everything you hold")} />
         </div>
@@ -168,7 +171,9 @@ export default function ExposurePage() {
 
         <p className="text-[11px] text-muted-foreground">
           Built from each fund&apos;s and ETF&apos;s latest published portfolio (fund houses publish monthly, about 10 days after month-end),
-          weighted by what you hold today. Click any slice or row in the charts to see exactly what makes it up. Gold and silver ETFs count as gold and silver. Describes your holdings; it isn&apos;t a recommendation.
+          weighted by what you hold today. Click any slice or row in the charts to see exactly what makes it up. Gold and silver ETFs count as gold and silver.
+          Market cap follows AMFI&apos;s list{data.caps_as_of ? ` (six months to ${date(data.caps_as_of)})` : ""}: the 100 largest listed companies are large cap, the next 150 mid cap, the rest small cap;
+          new listings and unlisted shares show as not ranked. Describes your holdings; it isn&apos;t a recommendation.
         </p>
       </div>
     );

@@ -1,18 +1,50 @@
 import argparse
 import json
 import sys
+import urllib.error
 import urllib.request
+from datetime import date
 
 from pipeline.db import connect
 from pipeline.fund_portfolios import CATALOG_URL, portfolio_rows, portfolio_url
+from pipeline.stock_caps import file_urls, parse, period_ends
 
 INDUSTRY_SOURCE_CODES = [152092]
 
 
-def fetch_json(url: str):
+def fetch_bytes(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=120) as resp:
-        return json.loads(resp.read())
+        return resp.read()
+
+
+def fetch_json(url: str):
+    return json.loads(fetch_bytes(url))
+
+
+def refresh_caps(conn) -> None:
+    current = conn.execute("SELECT max(as_of) FROM stock_caps").fetchone()[0]
+    for end in period_ends(date.today()):
+        if current and end <= current:
+            print(f"market cap list up to date ({current})")
+            return
+        for url in file_urls(end):
+            try:
+                rows = parse(fetch_bytes(url))
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    continue
+                raise
+            conn.execute("DELETE FROM stock_caps")
+            with conn.cursor() as cur:
+                cur.executemany(
+                    "INSERT INTO stock_caps (isin, name, cap, as_of) VALUES (%s, %s, %s, %s)",
+                    [(r["isin"], r["name"], r["cap"], end) for r in rows],
+                )
+            conn.commit()
+            print(f"market cap list: {len(rows)} companies as of {end}")
+            return
+    print("no AMFI market cap list found")
 
 
 def held_codes(conn) -> list[int]:
@@ -55,6 +87,11 @@ def run(codes: list[int] | None = None) -> list[int]:
                 print(f"{code}: {len(rows)} holdings as of {as_of}")
             conn.execute("UPDATE mf_schemes SET portfolio_id = %s, portfolio_as_of = %s WHERE code = %s", (pid, as_of, code))
             conn.commit()
+        try:
+            refresh_caps(conn)
+        except Exception as e:
+            conn.rollback()
+            print(f"market cap list failed: {e}")
     return missing
 
 

@@ -39,16 +39,21 @@ def get_exposure(scope: str = Scope):
 
 
 @router.get("/portfolio/exposure/breakdown")
-def get_exposure_breakdown(key: str = Query(..., pattern="^(asset|sector|kind):.{1,80}$"), scope: str = Scope):
+def get_exposure_breakdown(key: str = Query(..., pattern="^(asset|sector|cap|kind):.{1,80}$"), scope: str = Scope):
     with pool.connection() as conn:
         rows, _ = holding_rows(conn, scope)
         return exposure_breakdown(conn, rows, key)
 
 
 @router.get("/portfolio/growth")
-def get_growth(days: int = Query(365, ge=7, le=365 * 30), scope: str = Scope):
+def get_growth(
+    days: int = Query(365, ge=7, le=365 * 30),
+    start: dt.date | None = None,
+    end: dt.date | None = None,
+    scope: str = Scope,
+):
     with pool.connection() as conn:
-        return growth(conn, scope, dt.date.today() - dt.timedelta(days=days))
+        return growth(conn, scope, start or dt.date.today() - dt.timedelta(days=days), end)
 
 
 @router.get("/portfolio/benchmarks")

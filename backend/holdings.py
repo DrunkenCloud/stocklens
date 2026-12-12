@@ -166,7 +166,7 @@ def asset_info(conn, keys: set) -> dict[tuple, dict]:
     return out
 
 
-def growth(conn, scope: str, since: dt.date) -> dict:
+def growth(conn, scope: str, since: dt.date, until: dt.date | None = None) -> dict:
     txs = load_ledger(conn, scope)
     undated_keys = {t["key"] for t in txs if t["date"] is None}
     dated = [t for t in txs if t["key"] not in undated_keys]
@@ -175,7 +175,7 @@ def growth(conn, scope: str, since: dt.date) -> dict:
     first = min((t["date"] for t in dated), default=None)
     prices = price_history(conn, {t["key"] for t in dated}, first - dt.timedelta(days=10)) if first else {}
 
-    series = [p for p in growth_series(dated, prices) if p["date"] >= since]
+    series = [p for p in growth_series(dated, prices) if p["date"] >= since and (until is None or p["date"] <= until)]
     return {
         "series": series,
         "excluded_count": len(excluded),
@@ -276,4 +276,12 @@ def _look_through_rows(conn, rows: list[dict]) -> tuple[dict, set]:
         (stock_isins,),
     )} if stock_isins else {}
 
-    return look_through(list(items.values()), portfolios, industry_by_isin), as_of
+    equity_isins = sorted(set(stock_isins) | {r["isin"] for rows in portfolios.values() for r in rows if r["isin"]})
+    cap_by_isin = {r["isin"]: r["cap"] for r in conn.execute(
+        "SELECT isin, cap FROM stock_caps WHERE isin = ANY(%s)", (equity_isins,)
+    )} if equity_isins else {}
+    caps_as_of = conn.execute("SELECT max(as_of) AS d FROM stock_caps").fetchone()["d"]
+
+    result = look_through(list(items.values()), portfolios, industry_by_isin, cap_by_isin)
+    result["caps_as_of"] = caps_as_of
+    return result, as_of

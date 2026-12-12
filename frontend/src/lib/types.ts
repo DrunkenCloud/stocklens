@@ -112,6 +112,8 @@ export interface Exposure {
   companies_count: number;
   sectors: SectorGroup[];
   equity_total: number;
+  caps: { cap: string; value: number; weight_pct: number | null }[];
+  caps_as_of: string | null;
   assets: { asset: string; value: number; weight_pct: number | null }[];
   overlap: { a: string; b: string; pct: number }[];
   coverage_pct: number | null;
