@@ -1,10 +1,22 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from db import pool
 from routers import admin, breeze_auth, mf, portfolio, prices, screen, securities, sips, status, stocks, tax
 
 app = FastAPI(title="StockLens API")
+
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+@app.middleware("http")
+async def require_app_header(request: Request, call_next):
+    if (request.method not in SAFE_METHODS and not request.url.path.startswith("/api/cb/")
+            and request.headers.get("x-stocklens") != "1"):
+        return JSONResponse({"detail": "Write requests must come from the StockLens app"}, status_code=403)
+    return await call_next(request)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],

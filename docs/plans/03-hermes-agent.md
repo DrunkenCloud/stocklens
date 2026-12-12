@@ -47,7 +47,8 @@ Why this shape:
 - New directory `mcp/` with its own venv and `requirements.txt` (`mcp` (official Python SDK), `httpx`). Python 3.10 on
   the VM: no 3.11+ syntax (root `CLAUDE.md`).
 - `mcp/stocklens_mcp.py`: a stdio MCP server (`FastMCP`) whose tools call the backend. Base URL from env
-  `STOCKLENS_API` (default `http://127.0.0.1:8000/api`). Return compact JSON (trim fields, round numbers): the model
+  `STOCKLENS_API` (default `http://127.0.0.1:8000/api`). Send header `X-StockLens: 1` on every POST/PUT/DELETE
+  (CSRF guard, see `backend/CLAUDE.md`). Return compact JSON (trim fields, round numbers): the model
   pays for every token.
 - Tools (all read-only, mark `readOnlyHint: true`):
 

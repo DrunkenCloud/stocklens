@@ -11,3 +11,7 @@ FastAPI encodes Decimal/date. No ORM.
 - Single user: `DEFAULT_USER_ID = 00000000-0000-0000-0000-000000000001` (seeded by migration 001).
 - Holdings come from `stock_transactions` / `mf_transactions` via `holdings.py`; writes re-validate the ledger (no overselling, 400).
 - `db.py` needs `DATABASE_URL` in the environment (no dotenv here).
+- Every non-GET request needs header `X-StockLens: 1` (middleware in `main.py`; `/api/cb/*` exempt). The site's basic
+  auth is sent by browsers on cross-site requests too, so this header is the CSRF guard: a foreign page can't add it
+  without a CORS preflight, which only `localhost:3000` passes. `frontend/src/lib/api.ts` sends it; any new client
+  (scripts, the future MCP server) must too.

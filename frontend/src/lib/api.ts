@@ -21,7 +21,7 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...rest,
-      headers: json !== undefined ? { "content-type": "application/json", ...rest.headers } : rest.headers,
+      headers: { "x-stocklens": "1", ...(json !== undefined ? { "content-type": "application/json" } : {}), ...rest.headers },
       body: json !== undefined ? JSON.stringify(json) : rest.body,
     });
   } catch {
