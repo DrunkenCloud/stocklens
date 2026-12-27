@@ -45,7 +45,7 @@ sudo tee /etc/caddy/Caddyfile >/dev/null <<CADDY
 investlens.duckdns.org {
 	encode zstd gzip
 
-	@private not path /api/cb/*
+	@private not path /api/cb/* /.well-known/oauth-*
 	basic_auth @private {
 		$SITE_USER $HASH
 	}
@@ -58,6 +58,10 @@ investlens.duckdns.org {
 		reverse_proxy 127.0.0.1:8765 {
 			header_up Host {upstream_hostport}
 		}
+	}
+
+	handle /.well-known/* {
+		respond 404
 	}
 
 	handle {
