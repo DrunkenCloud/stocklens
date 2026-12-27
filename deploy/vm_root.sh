@@ -54,6 +54,12 @@ investlens.duckdns.org {
 		reverse_proxy 127.0.0.1:8000
 	}
 
+	handle /mcp* {
+		reverse_proxy 127.0.0.1:8765 {
+			header_up Host {upstream_hostport}
+		}
+	}
+
 	handle {
 		root * $APP_DIR/frontend/dist
 		try_files {path} {path}.html {path}/index.html /index.html

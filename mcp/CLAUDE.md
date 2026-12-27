@@ -1,6 +1,9 @@
 # mcp/: StockLens tools for the Hermes agent
 
-Stdio MCP server (`stocklens_mcp.py`, official `mcp` SDK `FastMCP` + `httpx`) that Hermes starts as a subprocess.
+MCP server (`stocklens_mcp.py`, official `mcp` SDK `FastMCP` + `httpx`). Stdio by default (Hermes on the same machine
+starts it as a subprocess). With `MCP_HTTP_PORT` set it serves stateless streamable HTTP on 127.0.0.1 instead: on the VM
+that is `stocklens-mcp.service` (port 8765), published by Caddy at `https://investlens.duckdns.org/mcp` behind the
+site-wide basic auth, so Hermes can run on another machine.
 Plan: `docs/plans/03-hermes-agent.md` (phase 1a, read-only).
 
 ## Rules
@@ -25,6 +28,21 @@ hermes mcp test stocklens
 ```
 
 The test runs every tool against a stub HTTP server (plain asserts, prints `ok`).
+
+Remote Hermes (another machine): put `STOCKLENS_BASIC_AUTH=<base64 of site user:password>` (`printf 'user:pass' | base64`)
+in `~/.hermes/.env`, then in `config.yaml`:
+
+```
+mcp_servers:
+  stocklens:
+    url: https://investlens.duckdns.org/mcp
+    headers:
+      Authorization: "Basic ${STOCKLENS_BASIC_AUTH}"
+```
+
+- FastMCP bound to 127.0.0.1 turns on DNS-rebinding protection and answers 421 to any other `Host`. Caddy rewrites it
+  (`header_up Host {upstream_hostport}`, in `deploy/vm_root.sh`); don't widen `allowed_hosts` instead.
+- `hermes mcp add --env K=V` stored `--env K=V` under `args` (v1.0.2); put `env:` in `config.yaml` by hand.
 
 ## Hermes gotchas (seen 12 Dec 2026, Hermes v1.0.2)
 

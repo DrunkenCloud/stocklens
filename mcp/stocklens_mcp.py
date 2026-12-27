@@ -122,4 +122,10 @@ def market_status() -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    port = os.environ.get("MCP_HTTP_PORT")
+    if port:
+        mcp.settings.port = int(port)
+        mcp.settings.stateless_http = True
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run()

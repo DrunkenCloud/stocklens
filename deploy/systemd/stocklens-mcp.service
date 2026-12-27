@@ -1,0 +1,15 @@
+[Unit]
+Description=StockLens MCP tools over HTTP (behind Caddy at /mcp)
+After=stocklens-backend.service
+
+[Service]
+WorkingDirectory=%h/trading/mcp
+Environment=MCP_HTTP_PORT=8765
+Environment=STOCKLENS_API=http://127.0.0.1:8000/api
+ExecStart=%h/trading/mcp/.venv/bin/python stocklens_mcp.py
+Restart=always
+RestartSec=5
+MemoryMax=120M
+
+[Install]
+WantedBy=default.target
