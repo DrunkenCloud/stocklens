@@ -40,8 +40,15 @@ mcp_servers:
       Authorization: "Basic ${STOCKLENS_BASIC_AUTH}"
 ```
 
+claude.ai connector (works on mobile once added): Settings → Connectors → Add custom connector, URL
+`https://investlens.duckdns.org/mcp`, sign-in method **API key** (Claude pre-selects OAuth after the 401), Send as
+"Authorization (no prefix)", value `Basic <same base64>`. Claude Code: `claude mcp add -s user --transport http stocklens
+https://investlens.duckdns.org/mcp --header "Authorization: Basic <same base64>"` (default scope is this project only).
+
 - FastMCP bound to 127.0.0.1 turns on DNS-rebinding protection and answers 421 to any other `Host`. Caddy rewrites it
   (`header_up Host {upstream_hostport}`, in `deploy/vm_root.sh`); don't widen `allowed_hosts` instead.
+- Connectors probe `/.well-known/oauth-*` first. Caddy lets those past the site password and answers 404 for all of
+  `/.well-known/*`; before that, the 401 and the SPA's catch-all 200 HTML made claude.ai fail with "Sign-in required".
 - `hermes mcp add --env K=V` stored `--env K=V` under `args` (v1.0.2); put `env:` in `config.yaml` by hand.
 
 ## Hermes gotchas (seen 12 Dec 2026, Hermes v1.0.2)
